@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glaido — 24h AI Newsletter Intelligence</title>
+  <link rel="icon" type="image/png" href="/assets/glaido-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-frame">
+    <!-- Top Bento Navigation Bar -->
+    <header class="topbar">
+      <div class="brand-cluster">
+        <a href="#dashboard" class="brand-link" data-view-jump="dashboard" aria-label="Glaido Home">
+          <img src="/assets/glaido-logo-dark.png" alt="Glaido" class="brand-logo" />
+        </a>
+        <span class="brand-pill">24H SCRAPER</span>
+      </div>
+
+      <nav class="pill-nav" aria-label="Primary views">
+        <button class="nav-pill active" data-view="dashboard">Dashboard</button>
+        <button class="nav-pill" data-view="latest">
+          Latest 24h <span class="nav-badge" id="nav-badge-latest">0</span>
+        </button>
+        <button class="nav-pill" data-view="saved">
+          Saved <span class="nav-badge" id="nav-badge-saved">0</span>
+        </button>
+        <button class="nav-pill" data-view="sources">Sources</button>
+        <button class="nav-pill" data-view="activity">Activity</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="sync-btn" class="sync-cta" title="Check newsletters now">
+          <svg class="icon-spin-target" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+            <path d="M21 3v5h-5" />
+          </svg>
+          <span>Sync 24h</span>
+        </button>
+        <button id="status-bell-btn" class="circle-btn" title="24h Sync Status" data-view-jump="activity">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+          <span class="status-dot" id="bell-status-dot"></span>
+        </button>
+        <button class="avatar-chip" data-view-jump="saved" title="Saved Articles">
+          <span id="saved-chip-count">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status / Error / Quiet No-Op Banner -->
+    <section id="run-banner" class="run-banner hidden" aria-live="polite"></section>
+
+    <!-- Main Dashboard Bento Grid -->
+    <main class="main-content">
+      <!-- VIEW: DASHBOARD (Full Bento) -->
+      <div id="view-dashboard" class="bento-grid view-section active">
+        <div class="bento-left-col">
+          <!-- Hero Stat Card -->
+          <article class="card hero-card">
+            <div class="hero-copy">
+              <div class="card-kicker">
+                <span>Latest 24-Hour Articles</span>
+                <span class="kicker-chip" id="hero-status-chip">Ready</span>
+              </div>
+              <div class="hero-metric-row">
+                <h1 class="hero-value" id="hero-latest-count">0</h1>
+                <span class="hero-unit">fresh stories</span>
+              </div>
+              <div class="hero-substats">
+                <div class="substat">
+                  <span class="substat-label">New Last Run</span>
+                  <strong class="substat-val accent-lime" id="hero-new-count">0</strong>
+                </div>
+                <div class="substat">
+                  <span class="substat-label">Brought Forward</span>
+                  <strong class="substat-val" id="hero-total-count">0</strong>
+                </div>
+                <div class="substat">
+                  <span class="substat-label">Saved Bookmarks</span>
+                  <strong class="substat-val accent-teal" id="hero-saved-count">0</strong>
+                </div>
+              </div>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+              <div class="hero-glow"></div>
+              <div class="hero-emblem-card">
+                <img src="/assets/glaido-icon.png" alt="" class="hero-emblem-img" />
+                <div class="hero-emblem-meta">
+                  <span>24h Cadence</span>
+                  <strong id="hero-next-run">--:--:--</strong>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Analytics Overview Card (Line + Bar SVG Charts) -->
+          <article class="card analytics-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Ingestion Overview</h2>
+                <p class="card-subtitle">7-day article cadence &amp; source distribution</p>
+              </div>
+              <button class="expand-btn" data-view-jump="activity" title="View activity log">↗</button>
+            </div>
+            <div class="charts-split">
+              <div class="chart-box">
+                <div class="chart-meta">
+                  <span>Daily Pulse</span>
+                  <span class="chart-pill" id="pulse-delta-pill">24h window</span>
+                </div>
+                <div id="line-chart-container" class="svg-chart-wrap"></div>
+              </div>
+              <div class="chart-box">
+                <div class="chart-meta">
+                  <span>Source Mix</span>
+                  <span class="chart-pill accent-teal-pill" id="source-mix-pill">2 active</span>
+                </div>
+                <div id="bar-chart-container" class="svg-chart-wrap"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Interactive News Feed Card (Two-Pane Inspired by DesignInspo.png) -->
+          <article class="card feed-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Newsletter Feed</h2>
+                <p class="card-subtitle" id="feed-subtitle">Filtered view of collected issues</p>
+              </div>
+              <div class="feed-controls-inline">
+                <div class="segmented-mini" role="group" aria-label="Timeframe filter">
+                  <button class="seg-btn active" data-feed-scope="all">All Stored</button>
+                  <button class="seg-btn" data-feed-scope="24h">Last 24h</button>
+                  <button class="seg-btn" data-feed-scope="saved">Saved</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="feed-two-pane">
+              <!-- Left Filter Rail ("You might like" / Sources equivalent) -->
+              <aside class="feed-filter-rail">
+                <div class="search-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input type="search" id="search-input" placeholder="Search headlines, tags..." autocomplete="off" />
+                </div>
+
+                <div class="rail-section-label">Active Sources</div>
+                <div id="source-filter-list" class="source-filter-list"></div>
+
+                <div class="rail-section-label">Topics</div>
+                <div id="tag-filter-list" class="tag-filter-list"></div>
+              </aside>
+
+              <!-- Right Article Stream -->
+              <div id="dashboard-feed-list" class="article-stream"></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Right Rail Column -->
+        <aside class="bento-right-col">
+          <!-- Recent Arrivals Timeline ("Recent transactions" equivalent) -->
+          <article class="card timeline-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Drops</h2>
+                <p class="card-subtitle">Chronological brought-forward timeline</p>
+              </div>
+              <button class="expand-btn" data-view-jump="latest" title="Open Latest 24h view">↗</button>
+            </div>
+            <div id="recent-drops-list" class="recent-drops-list"></div>
+          </article>
+
+          <!-- 24h Freshness & Pipeline Health Gauge ("Risk analysis" equivalent) -->
+          <article class="card gauge-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">24h Pipeline Health</h2>
+                <p class="card-subtitle">Freshness &amp; source coverage</p>
+              </div>
+              <button class="expand-btn" data-view-jump="sources" title="Inspect sources">↗</button>
+            </div>
+            <div id="health-gauge-container" class="health-gauge-container"></div>
+            <div id="health-source-rows" class="health-source-rows"></div>
+          </article>
+        </aside>
+      </div>
+
+      <!-- VIEW: LATEST 24H / SAVED DEDICATED READER VIEW -->
+      <div id="view-focused-feed" class="view-section">
+        <article class="card focused-panel">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="focused-title">Latest 24 Hours</h2>
+              <p class="card-subtitle" id="focused-subtitle">Stories published in the last 24 hours</p>
+            </div>
+            <div class="focused-toolbar">
+              <select id="focused-source-select" class="dark-select" aria-label="Filter by source">
+                <option value="all">All Sources</option>
+                <option value="bens_bites">Ben's Bites</option>
+                <option value="ai_rundown">The AI Rundown</option>
+              </select>
+              <button class="primary-btn-sm" id="focused-sync-btn">Sync Now</button>
+            </div>
+          </div>
+          <div id="focused-article-grid" class="focused-article-grid"></div>
+        </article>
+      </div>
+
+      <!-- VIEW: SOURCES -->
+      <div id="view-sources" class="view-section">
+        <article class="card focused-panel">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Configured Sources &amp; Roadmap</h2>
+              <p class="card-subtitle">Online newsletter endpoints &amp; upcoming Phase 5 integrations</p>
+            </div>
+            <button class="primary-btn-sm" id="sources-sync-btn">Test &amp; Sync Sources</button>
+          </div>
+          <div id="sources-cards-grid" class="sources-cards-grid"></div>
+        </article>
+      </div>
+
+      <!-- VIEW: ACTIVITY -->
+      <div id="view-activity" class="view-section">
+        <article class="card focused-panel">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">24-Hour Scrape Activity &amp; Persistence</h2>
+              <p class="card-subtitle">Last cycle telemetry, quiet no-op checks, and local website datastore</p>
+            </div>
+            <button class="primary-btn-sm" id="activity-sync-btn">Run Manual Check</button>
+          </div>
+          <div id="activity-details-body" class="activity-details-body"></div>
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <!-- Slide-over Article Preview Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="article-drawer" class="article-drawer hidden" aria-label="Article preview" role="dialog" aria-modal="true">
+    <div class="drawer-top">
+      <div class="drawer-source-pill" id="drawer-source">Source</div>
+      <button id="drawer-close-btn" class="circle-btn" aria-label="Close drawer">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-meta" id="drawer-meta"></div>
+      <h2 class="drawer-title" id="drawer-title"></h2>
+      <div class="drawer-tags" id="drawer-tags"></div>
+      <div id="drawer-image-wrap" class="drawer-image-wrap hidden">
+        <img id="drawer-image" src="" alt="" />
+      </div>
+      <div class="drawer-excerpt" id="drawer-excerpt"></div>
+    </div>
+    <div class="drawer-footer">
+      <button id="drawer-save-btn" class="save-action-btn">Save Article</button>
+      <a id="drawer-external-link" href="#" target="_blank" rel="noopener noreferrer" class="primary-btn-link">
+        Open Original Issue ↗
+      </a>
+    </div>
+  </aside>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
